@@ -41,7 +41,8 @@ SOURCES += \
 	imagepreview.cpp \
 	stretcher.cpp \
 	utils.cpp \
-	propertycopy.cpp
+	propertycopy.cpp \
+	multilinetext.cpp
 
 
 RESOURCES += \
@@ -84,7 +85,8 @@ HEADERS += \
 	stretcher.h \
 	utils.h \
 	conf.h \
-	propertycopy.h
+	propertycopy.h \
+	multilinetext.h
 
 
 #unix:!mac {
