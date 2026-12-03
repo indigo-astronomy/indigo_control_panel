@@ -26,8 +26,16 @@ bool is_multiline_text_item(const indigo_property *property, const indigo_item *
 	if (!strncmp(item->name, "SCRIPT", INDIGO_NAME_SIZE) || !strncmp(item->name, "TASK", INDIGO_NAME_SIZE)) {
 		return true;
 	}
-	return (
-		(!strncmp(property->name, AGENT_SCHEDULER_HISTORY_PROPERTY_NAME, INDIGO_NAME_SIZE) && !strncmp(item->name, AGENT_SCHEDULER_HISTORY_ENTRIES_ITEM_NAME, INDIGO_NAME_SIZE)) ||
-		(!strncmp(property->name, AGENT_SCHEDULER_RESTORE_HISTORY_PROPERTY_NAME, INDIGO_NAME_SIZE) && !strncmp(item->name, AGENT_SCHEDULER_RESTORE_HISTORY_ENTRIES_ITEM_NAME, INDIGO_NAME_SIZE))
-	);
+	//  the text tables of the scheduler, one run per line
+	static const char *tables[][2] = {
+		{ AGENT_SCHEDULER_HISTORY_PROPERTY_NAME, AGENT_SCHEDULER_HISTORY_ENTRIES_ITEM_NAME },
+		{ AGENT_SCHEDULER_PLAN_PROPERTY_NAME, AGENT_SCHEDULER_PLAN_ENTRIES_ITEM_NAME },
+		{ AGENT_SCHEDULER_TIMELINE_PROPERTY_NAME, AGENT_SCHEDULER_TIMELINE_ENTRIES_ITEM_NAME },
+	};
+	for (const auto& table : tables) {
+		if (!strncmp(property->name, table[0], INDIGO_NAME_SIZE) && !strncmp(item->name, table[1], INDIGO_NAME_SIZE)) {
+			return true;
+		}
+	}
+	return false;
 }

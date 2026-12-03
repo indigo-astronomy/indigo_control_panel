@@ -38,7 +38,9 @@ private slots:
 	void script_items();
 	void task_items();
 	void scheduler_history();
-	void scheduler_restore_history();
+	void scheduler_plan();
+	void scheduler_timeline();
+	void scheduler_table_headers();
 	void entries_item_of_other_property();
 	void other_items_of_history_property();
 	void ordinary_text_items();
@@ -57,18 +59,30 @@ void TestMultilineText::scheduler_history() {
 	QVERIFY(multiline(AGENT_SCHEDULER_HISTORY_PROPERTY_NAME, AGENT_SCHEDULER_HISTORY_ENTRIES_ITEM_NAME));
 }
 
-void TestMultilineText::scheduler_restore_history() {
-	QVERIFY(multiline(AGENT_SCHEDULER_RESTORE_HISTORY_PROPERTY_NAME, AGENT_SCHEDULER_RESTORE_HISTORY_ENTRIES_ITEM_NAME));
+void TestMultilineText::scheduler_plan() {
+	QVERIFY(multiline(AGENT_SCHEDULER_PLAN_PROPERTY_NAME, AGENT_SCHEDULER_PLAN_ENTRIES_ITEM_NAME));
+}
+
+void TestMultilineText::scheduler_timeline() {
+	QVERIFY(multiline(AGENT_SCHEDULER_TIMELINE_PROPERTY_NAME, AGENT_SCHEDULER_TIMELINE_ENTRIES_ITEM_NAME));
+}
+
+void TestMultilineText::scheduler_table_headers() {
+	//  the header and the night of a table are one line
+	QVERIFY(!multiline(AGENT_SCHEDULER_HISTORY_PROPERTY_NAME, AGENT_SCHEDULER_HISTORY_HEADER_ITEM_NAME));
+	QVERIFY(!multiline(AGENT_SCHEDULER_PLAN_PROPERTY_NAME, AGENT_SCHEDULER_PLAN_HEADER_ITEM_NAME));
+	QVERIFY(!multiline(AGENT_SCHEDULER_PLAN_PROPERTY_NAME, AGENT_SCHEDULER_PLAN_NIGHT_ITEM_NAME));
+	QVERIFY(!multiline(AGENT_SCHEDULER_TIMELINE_PROPERTY_NAME, AGENT_SCHEDULER_TIMELINE_HEADER_ITEM_NAME));
 }
 
 void TestMultilineText::entries_item_of_other_property() {
-	//  "ENTRIES" is a generic name - only the scheduler history items qualify
+	//  "ENTRIES" is a generic name - only the scheduler table items qualify
 	QVERIFY(!multiline("SOME_OTHER_PROPERTY", "ENTRIES"));
 }
 
 void TestMultilineText::other_items_of_history_property() {
 	QVERIFY(!multiline(AGENT_SCHEDULER_HISTORY_PROPERTY_NAME, "NAME"));
-	QVERIFY(!multiline(AGENT_SCHEDULER_RESTORE_HISTORY_PROPERTY_NAME, "NAME"));
+	QVERIFY(!multiline(AGENT_SCHEDULER_PLAN_PROPERTY_NAME, "NAME"));
 }
 
 void TestMultilineText::ordinary_text_items() {
