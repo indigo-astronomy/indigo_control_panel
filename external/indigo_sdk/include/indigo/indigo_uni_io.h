@@ -154,19 +154,39 @@ INDIGO_EXTERN indigo_uni_handle *indigo_uni_open_file(const char *path, int log_
  */
 INDIGO_EXTERN indigo_uni_handle *indigo_uni_create_file(const char *path, int log_level);
 
+/** Open a file for appending, created when it does not exist; every write goes to the end of the file.
+ */
+INDIGO_EXTERN indigo_uni_handle *indigo_uni_append_file(const char *path, int log_level);
+
 #if !defined(INDIGO_CLIENT)
 
 /** Open serial connection with configuration string of the form "9600-8N1".
  */
 INDIGO_EXTERN indigo_uni_handle *indigo_uni_open_serial_with_config(const char *serial, const char *baudconfig, int log_level);
 
+/** Open serial connection with configuration and report a human readable error message.
+ * error_message may be NULL; otherwise it receives NULL on success or a pointer to a static, platform specific message on failure.
+ * The message must not be freed or modified; native error details remain in the log.
+ */
+INDIGO_EXTERN indigo_uni_handle *indigo_uni_open_serial_with_config2(const char *serial, const char *baudconfig, int log_level, const char **error_message);
+
 /** Open serial connection at speed XXXX-8N1.
  */
 INDIGO_EXTERN indigo_uni_handle *indigo_uni_open_serial_with_speed(const char *serial, int speed, int log_level);
 
+/** Open serial connection at speed XXXX-8N1 and report a human readable error message.
+ * error_message follows the same contract as indigo_uni_open_serial_with_config2().
+ */
+INDIGO_EXTERN indigo_uni_handle *indigo_uni_open_serial_with_speed2(const char *serial, int speed, int log_level, const char **error_message);
+
 /** Open serial connection at speed 9600-8N1.
  */
 INDIGO_EXTERN indigo_uni_handle *indigo_uni_open_serial(const char *serial, int log_level);
+
+/** Open serial connection at speed 9600-8N1 and report a human readable error message.
+ * error_message follows the same contract as indigo_uni_open_serial_with_config2().
+ */
+INDIGO_EXTERN indigo_uni_handle *indigo_uni_open_serial2(const char *serial, int log_level, const char **error_message);
 
 
 /** sets/clears DTR on serial port
@@ -330,6 +350,12 @@ INDIGO_EXTERN bool indigo_uni_lock_file(indigo_uni_handle *handle);
  */
 INDIGO_EXTERN bool indigo_uni_is_valid(indigo_uni_handle *handle);
 
+/** Check if the connection of a serial or network handle is lost: an error left on the handle by a read or write,
+ which fails every later one, a device that is gone or a connection reset (see indigo_uni_is_valid()), or a TCP
+ connection closed by the peer. A missing or garbled reply is not a loss. Returns false for a NULL or file handle.
+ */
+INDIGO_EXTERN bool indigo_uni_is_connection_lost(indigo_uni_handle *handle);
+
 /** Kill socket connetion without closing handle.
  */
 INDIGO_EXTERN void indigo_uni_kill_socket(indigo_uni_handle *handle);
@@ -357,13 +383,17 @@ INDIGO_EXTERN const char* indigo_uni_home_folder(void);
 
 INDIGO_EXTERN const char *indigo_uni_config_folder(void);
 
-/** Create folder.
+/** Create folder including missing parent folders, the path may end with a separator and may contain repeated separators.
  */
 INDIGO_EXTERN bool indigo_uni_mkdir(const char *path);
 
 /** Remove file.
  */
 INDIGO_EXTERN bool indigo_uni_remove(const char *path);
+
+/** Remove empty folder.
+ */
+INDIGO_EXTERN bool indigo_uni_rmdir(const char *path);
 
 /** Check if path is readable.
  */
@@ -372,6 +402,20 @@ INDIGO_EXTERN bool indigo_uni_is_readable(const char *path);
 /** Check if path is writable.
  */
 INDIGO_EXTERN bool indigo_uni_is_writable(const char *path);
+
+/** Check if the folder is writable or can be created later: it exists and is writable, or its nearest existing ancestor is
+ a writable folder. Nothing is created.
+ */
+INDIGO_EXTERN bool indigo_uni_is_creatable(const char *path);
+
+/** Map the whole file read only into memory; returns its address and size, NULL if it can't be mapped. The pages are
+ read from the file when they are first touched and belong to the page cache of the system.
+ */
+INDIGO_EXTERN const void *indigo_uni_map_file(const char *path, size_t *size);
+
+/** Unmap a file mapped by indigo_uni_map_file().
+ */
+INDIGO_EXTERN void indigo_uni_unmap_file(const void *address, size_t size);
 
 /** Make real path.
  */
@@ -390,7 +434,16 @@ INDIGO_EXTERN char *indigo_uni_getcwd();
 
 INDIGO_EXTERN int indigo_uni_scandir(const char* folder, char ***list, bool (*filter)(const char *));
 
+/** Scan the tree under folder for files whose names match filter, at most max_depth folders below folder and at most
+ max_count files. The names are paths relative to folder with '/' as separator; the files of a folder come before those of
+ its subfolders. Hidden folders (starting with '.') and symbolic links to folders are not entered. Returns the count of
+ names in list, or -1 if folder can't be scanned; free each name and the list with indigo_safe_free().
+ */
+
+INDIGO_EXTERN int indigo_uni_scandir_tree(const char* folder, char ***list, bool (*filter)(const char *), int max_depth, int max_count);
+
 /** Compress with gzip.
+ On return out_size is the size of the complete gzip stream, or 0 when compression failed or the stream does not fit out_size bytes.
  */
 
 INDIGO_EXTERN void indigo_uni_compress(char *name, char *in_buffer, unsigned in_size, unsigned char *out_buffer, unsigned *out_size);
